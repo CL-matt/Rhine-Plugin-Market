@@ -8,8 +8,8 @@ on:
         required: true
         type: string
       client_version:
-        description: Client version (vMAJOR.MINOR.PATCH)
-        required: true
+        description: Client tag (defaults to latest stable vMAJOR.MINOR.PATCH)
+        required: false
         type: string
       publish:
         description: Publish the validated packages to GitHub Releases
@@ -23,22 +23,19 @@ jobs:
   package:
     runs-on: ubuntu-latest
     outputs:
+      client_version: ${{ steps.client.outputs.tag }}
       sdk_commit: ${{ steps.sdk.outputs.commit }}
     steps:
       - name: Validate release inputs
-        id: inputs
         env:
           RELEASE_TAG: ${{ inputs.release_tag }}
-          CLIENT_VERSION: ${{ inputs.client_version }}
           PUBLISH: ${{ inputs.publish }}
         run: |
           [[ "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
-          [[ "$CLIENT_VERSION" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
           if [[ "$PUBLISH" == "true" && "$GITHUB_REF" != "refs/heads/main" ]]; then
             echo "Publishing requires the main branch" >&2
             exit 1
           fi
-          echo "client_version=${CLIENT_VERSION#v}" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -49,6 +46,7 @@ jobs:
           ref: ${{ vars.RHINE_PANEL_SDK_REF || 'main' }}
           persist-credentials: false
           path: panel
+          fetch-depth: 0
       - name: Record SDK commit
         id: sdk
         working-directory: panel
@@ -56,6 +54,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '26'
+      - name: Resolve client tag
+        id: client
+        working-directory: market
+        env:
+          RHINE_PANEL_ROOT: ${{ github.workspace }}/panel
+          RHINE_RELEASE_CLIENT_VERSION: ${{ inputs.client_version }}
+        run: |
+          tag="$(node scripts/release-plugins.cjs client-tag)"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
       - name: Install locked SDK build tools
         working-directory: panel
         run: npm ci --ignore-scripts --no-audit --no-fund
@@ -63,9 +70,9 @@ jobs:
         working-directory: market
         env:
           RHINE_PANEL_ROOT: ${{ github.workspace }}/panel
-          RHINE_RELEASE_CLIENT_VERSION: ${{ steps.inputs.outputs.client_version }}
+          RHINE_RELEASE_CLIENT_VERSION: ${{ steps.client.outputs.tag }}
         run: |
-          node --test scripts/test-artist-plugins.cjs scripts/test-netease-lyrics.cjs scripts/test-netease-proxy.cjs scripts/test-netease-mv.cjs scripts/test-netease-playback-report.cjs sources/bodian/test.mjs
+          node --test scripts/test-client-tag.cjs scripts/test-artist-plugins.cjs scripts/test-netease-lyrics.cjs scripts/test-netease-proxy.cjs scripts/test-netease-mv.cjs scripts/test-netease-playback-report.cjs sources/bodian/test.mjs
           node scripts/release-plugins.cjs build
       - uses: actions/upload-artifact@v4
         with:
@@ -97,7 +104,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.release_tag }}
-          CLIENT_VERSION: ${{ inputs.client_version }}
+          CLIENT_VERSION: ${{ needs.package.outputs.client_version }}
           MARKET_COMMIT: ${{ github.sha }}
           SDK_COMMIT: ${{ needs.package.outputs.sdk_commit }}
         run: |
