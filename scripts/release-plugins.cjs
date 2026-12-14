@@ -80,6 +80,26 @@ async function verifyDependencies(esbuild, directory, id, files) {
 }
 
 /** 用同一份 SDK CLI 为文件分发和市场下载生成字节完全相同的产物。 */
+function resolveClientTag() {
+    const requested = process.env.RHINE_RELEASE_CLIENT_VERSION;
+    if (requested) {
+        const tag = requested.startsWith('v') ? requested : 'v' + requested;
+        if (!releaseTag.test(tag)) {
+            throw new Error('RHINE_RELEASE_CLIENT_VERSION 必须是 vMAJOR.MINOR.PATCH 或 MAJOR.MINOR.PATCH');
+        }
+        return tag;
+    }
+    const tags = execFileSync('git', ['tag', '--list', 'v*', '--sort=-version:refname'], {
+        cwd: panelRoot,
+        encoding: 'utf8',
+    });
+    const latest = tags.split(/\r?\n/).find((tag) => releaseTag.test(tag));
+    if (!latest) {
+        throw new Error('客户端仓库缺少正式标签，请获取 tags 或指定 RHINE_RELEASE_CLIENT_VERSION');
+    }
+    return latest;
+}
+
 async function buildPackages() {
     const output = path.join(marketRoot, 'plugins');
     const esbuild = createRequire(path.join(panelRoot, 'package.json'))('esbuild');
@@ -87,10 +107,9 @@ async function buildPackages() {
     const { createHostContext, safeRelativePath } = require(
         path.join(panelRoot, 'MusicBridge/plugins/sdk/compatibility.cjs'),
     );
-    const clientVersion = (process.env.RHINE_RELEASE_CLIENT_VERSION || '').replace(/^v/, '');
-    if (!/^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/.test(clientVersion)) {
-        throw new Error('RHINE_RELEASE_CLIENT_VERSION 必须是 vMAJOR.MINOR.PATCH 或 MAJOR.MINOR.PATCH');
-    }
+    const tag = resolveClientTag();
+    console.log('客户端版本：' + tag);
+    const clientVersion = tag.slice(1);
     const packageIndex = readJson(indexFile);
     const run = (script, ...args) => execFileSync(process.execPath, [script, ...args], { stdio: 'inherit' });
     run(path.join(panelRoot, 'scripts', 'check-marketplace.cjs'), indexFile);
@@ -159,12 +178,14 @@ function prepareIndex(releaseFile, artifacts, repository) {
 }
 
 async function main([command, first, second, third]) {
-    if (command === 'build' && first === undefined) {
+    if (command === 'client-tag' && first === undefined) {
+        console.log(resolveClientTag());
+    } else if (command === 'build' && first === undefined) {
         await buildPackages();
     } else if (command === 'index' && first && second && third) {
         prepareIndex(path.resolve(first), path.resolve(second), third);
     } else {
-        throw new Error('用法：release-plugins.cjs build | index <release.json> <包目录> <owner/repo>');
+        throw new Error('用法：release-plugins.cjs client-tag | build | index <release.json> <包目录> <owner/repo>');
     }
 }
 
