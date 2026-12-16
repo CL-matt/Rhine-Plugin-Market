@@ -2,7 +2,7 @@
     "schemaVersion": 2,
     "apiVersion": "2.1",
     "id": "rymusic",
-    "version": "0.5.3",
+    "version": "0.5.4",
     "kind": "third-party",
     "publisher": "ranrylios",
     "requiresClient": ">=0.4.0",
@@ -57,8 +57,8 @@
     "sbom": "sbom.cdx.json",
     "entry": {
         "file": "plugin.cjs",
-        "sha256": "b5f8b5a1475ff5ba5d3424855eae95558e27de6cf39212d14dec7df8c19ca956",
-        "size": 2880459
+        "sha256": "d9dda46c8711f4a3fd6f617d0e89083dc8f400de759620d821c1700f255b9d9b",
+        "size": 2880591
     },
     "runtime": {
         "platforms": [
@@ -313,7 +313,7 @@
     },
     "cache": {
         "namespace": "rymusic",
-        "version": "0.5.3-1",
+        "version": "0.5.4-1",
         "ttlByOperation": {
             "search": 300,
             "detail": 600,
@@ -361,8 +361,8 @@
     "files": [
         {
             "path": "plugin.cjs",
-            "sha256": "b5f8b5a1475ff5ba5d3424855eae95558e27de6cf39212d14dec7df8c19ca956",
-            "size": 2880459
+            "sha256": "d9dda46c8711f4a3fd6f617d0e89083dc8f400de759620d821c1700f255b9d9b",
+            "size": 2880591
         },
         {
             "path": "LICENSE",
@@ -376,7 +376,7 @@
         },
         {
             "path": "sbom.cdx.json",
-            "sha256": "444b828eb4f3ff34811b21c7374847bbc6731d52d07d116ad2edfd07efb2276c",
+            "sha256": "452be8235ae2eacabd1d15142f82d9b3ea96fe2ef0e3c43eb68c1746a13dd725",
             "size": 1124
         }
     ]

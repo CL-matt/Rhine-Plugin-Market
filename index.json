@@ -126,7 +126,7 @@
             "id": "rymusic",
             "name": "B站 & YouTube",
             "description": "聚合 B 站与 YouTube 的统一搜索、播放、点赞与跨平台歌单插件",
-            "version": "0.5.3",
+            "version": "0.5.4",
             "publisher": "ranrylios",
             "license": "MIT",
             "path": "plugins/rymusic",
