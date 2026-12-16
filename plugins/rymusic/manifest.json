@@ -2,7 +2,7 @@
     "schemaVersion": 2,
     "apiVersion": "2.1",
     "id": "rymusic",
-    "version": "0.5.2",
+    "version": "0.5.3",
     "kind": "third-party",
     "publisher": "ranrylios",
     "requiresClient": ">=0.4.0",
@@ -53,12 +53,12 @@
         ]
     },
     "license": "MIT",
-    "attribution": "Bundles youtubei.js (MIT), puppeteer-core (Apache-2.0), and undici (MIT).",
+    "attribution": "Bundles youtubei.js (MIT) and undici (MIT).",
     "sbom": "sbom.cdx.json",
     "entry": {
         "file": "plugin.cjs",
-        "sha256": "25fb10833fbda19da1e1366b54a8193e49c49194d47f33b05584e050b36a7903",
-        "size": 5294555
+        "sha256": "b5f8b5a1475ff5ba5d3424855eae95558e27de6cf39212d14dec7df8c19ca956",
+        "size": 2880459
     },
     "runtime": {
         "platforms": [
@@ -73,43 +73,30 @@
         "sourceEntry": "src/index.mjs",
         "bundled": true,
         "env": {
-            "RHINE_RYMUSIC_DATA_DIR": "$dataDir",
-            "RHINE_BROWSER_PREFERENCE": "$variant"
+            "RHINE_RYMUSIC_DATA_DIR": "$dataDir"
         }
     },
     "credentials": {
         "namespace": "rymusic",
         "shape": "opaque",
-        "variants": [
-            {
-                "id": "auto",
-                "label": "自动选择浏览器"
-            },
-            {
-                "id": "chrome",
-                "label": "Chrome"
-            },
-            {
-                "id": "edge",
-                "label": "Edge"
-            },
-            {
-                "id": "brave",
-                "label": "Brave"
-            },
-            {
-                "id": "chromium",
-                "label": "Chromium"
+        "secretState": true,
+        "inject": {
+            "__ytOAuth": {
+                "secret": "ytOAuth",
+                "object": true
             }
-        ],
-        "variantPreference": "rymusic-browser",
+        },
+        "responseSecrets": {
+            "ytOAuth": "ytOAuth"
+        },
         "auth": {
             "anyOf": [
                 {
                     "cookie": "SESSDATA"
                 },
                 {
-                    "cookie": "YT_OAUTH_AUTH"
+                    "secret": "ytOAuth.refresh_token",
+                    "nonEmpty": true
                 }
             ],
             "expiredCodes": [
@@ -133,7 +120,11 @@
         "lanes": 4,
         "likedModel": "likedSongs",
         "playlistNameMaxLength": 60,
-        "playlistEditableRule": "owned"
+        "playlistEditableRule": "owned-with-dir-range",
+        "dirIdRange": [
+            1,
+            1
+        ]
     },
     "search": {
         "enabled": true,
@@ -322,7 +313,7 @@
     },
     "cache": {
         "namespace": "rymusic",
-        "version": "0.5.2-1",
+        "version": "0.5.3-1",
         "ttlByOperation": {
             "search": 300,
             "detail": 600,
@@ -365,13 +356,13 @@
     "strings": {
         "loginHint": "支持 B 站扫码登录与 YouTube 设备码授权，两者可单独或同时使用",
         "scanHint": "请扫码确认登录（YouTube 授权也可在浏览器打开 google.com/device 完成）",
-        "accountNote": "B 站凭据、YouTube 令牌与本地跨平台喜欢/歌单均保存在本机"
+        "accountNote": "B 站凭据与 YouTube 令牌均由宿主凭据管理安全保存，本地歌单按账号独立隔离"
     },
     "files": [
         {
             "path": "plugin.cjs",
-            "sha256": "25fb10833fbda19da1e1366b54a8193e49c49194d47f33b05584e050b36a7903",
-            "size": 5294555
+            "sha256": "b5f8b5a1475ff5ba5d3424855eae95558e27de6cf39212d14dec7df8c19ca956",
+            "size": 2880459
         },
         {
             "path": "LICENSE",
@@ -380,13 +371,13 @@
         },
         {
             "path": "THIRD-PARTY-NOTICES.md",
-            "sha256": "49914ee0b5f8b6370a74197106a77fdfce32f70589e7a2d2538d1bc1e5d1f8f7",
-            "size": 2317
+            "sha256": "8368e16bf697e88f3cf4582296bc6358c73b58a0a716101c8a37761be8f703f0",
+            "size": 1739
         },
         {
             "path": "sbom.cdx.json",
-            "sha256": "a67c457e7f4f8cee8aa44edeae15326cbbd43c651af23d5096229da38452e81b",
-            "size": 1474
+            "sha256": "444b828eb4f3ff34811b21c7374847bbc6731d52d07d116ad2edfd07efb2276c",
+            "size": 1124
         }
     ]
 }
